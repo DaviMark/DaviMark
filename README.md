@@ -24,7 +24,7 @@ Cada área escrevia o nome da cidade de um jeito e, por isso, via só uma parte 
 
 <div align="center">
 
-<picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="cards/solucao-celular-escuro.svg"><source media="(max-width: 640px) and (prefers-color-scheme: light)" srcset="cards/solucao-celular-claro.svg"><source media="(prefers-color-scheme: dark)" srcset="cards/solucao-escuro.svg"><source media="(prefers-color-scheme: light)" srcset="cards/solucao-claro.svg"><img src="cards/solucao-claro.svg" width="816" alt="1. Juntar: Trago as fontes para um lugar só, com carga automática. Com SQL Server e Airflow. 2. Limpar: Corrijo nomes e formatos, e os valores passam a somar. Com Python e SQL. 3. Organizar: Monto um modelo estrela, simples de consultar. Com BigQuery e Google Cloud. Versionamento e automação: Git e GitHub Actions."></picture>
+<picture><source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="cards/solucao-celular-escuro.svg"><source media="(max-width: 640px) and (prefers-color-scheme: light)" srcset="cards/solucao-celular-claro.svg"><source media="(prefers-color-scheme: dark)" srcset="cards/solucao-escuro.svg"><source media="(prefers-color-scheme: light)" srcset="cards/solucao-claro.svg"><img src="cards/solucao-claro.svg" width="816" alt="1. Juntar: Trago as fontes para um lugar só, com carga automática. Com SQL Server e Airflow. 2. Limpar: Corrijo nomes e formatos, e os valores passam a somar. Com Python e SQL. 3. Organizar: Monto um modelo estrela, simples de consultar. Com BigQuery e Google Cloud. Versionamento e automação: Git e GitHub Actions e Jenkins."></picture>
 
 </div>
 

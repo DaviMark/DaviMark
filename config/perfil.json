@@ -69,7 +69,8 @@
     "texto": "Versionamento e automação",
     "ferramentas": [
       "Git",
-      "GitHub Actions"
+      "GitHub Actions",
+      "Jenkins"
     ]
   },
   "projetos_texto": "O mesmo cuidado, em projetos que você pode abrir e usar.",

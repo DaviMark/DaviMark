@@ -24,17 +24,17 @@
     "repositorios": "https://github.com/DaviMark?tab=repositories"
   },
   "historia": {
-    "pergunta": {
-      "titulo": "1. Tudo começa com uma pergunta",
-      "texto": "“Quanto vendemos em São Paulo?” Três áreas respondem, e cada uma traz um número diferente."
+    "problema": {
+      "titulo": "1. O problema",
+      "texto": "Quanto a empresa vendeu em São Paulo? A pergunta é simples, mas cada área tem um relatório, e cada relatório mostra um total."
     },
-    "caminho": {
-      "titulo": "2. O caminho até a resposta",
-      "texto": "Cada área escrevia o nome da cidade de um jeito, então cada uma via só uma parte das vendas. É aqui que eu entro."
+    "solucao": {
+      "titulo": "2. A solução",
+      "texto": "Cada área escrevia o nome da cidade de um jeito e, por isso, via só uma parte das vendas. Eu junto as fontes, limpo os dados e organizo o modelo."
     },
-    "resposta": {
-      "titulo": "3. Uma resposta só",
-      "texto": "Os três números eram partes do mesmo total. Agora todos olham para a mesma tela."
+    "resultado": {
+      "titulo": "3. O resultado",
+      "texto": "Os três totais eram partes do mesmo número. Agora a empresa inteira decide com base em uma tela só."
     },
     "nota": "Exemplo ilustrativo, com dados inventados."
   },
@@ -102,7 +102,7 @@
       "titulo": "Gênese",
       "descricao": "Regras prontas para a IA conversar, desenhar, programar e conferir como um bom time.",
       "imagem": "genese.webp",
-      "alt_imagem": "conversa em que a IA mostra a tela e pede aprovação antes de construir",
+      "alt_imagem": "exemplo de sistema com a agenda do dia e a situação de cada atendimento",
       "link": "https://github.com/DaviMark/genese",
       "tags": [
         "Agentes de IA",
@@ -130,7 +130,6 @@
   ],
   "contato": {
     "titulo": "Vamos conversar",
-    "pergunta": "Que pergunta os seus dados ainda não respondem?",
     "texto": "Aberto a novas oportunidades e projetos de dados."
   }
 }

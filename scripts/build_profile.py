@@ -27,9 +27,9 @@ CELULAR = "(max-width: 640px)"
 
 TEMAS = {
     "claro": dict(bg="#ffffff", panel="#f6f8fa", edge="#d1d9e0", text="#1f2328", sub="#59636e",
-                  accent="#15803d", soft="#dcfce7", mute="#c4ccd4", on_accent="#ffffff", alert="#b45309"),
+                  accent="#15803d", soft="#dcfce7", mute="#c4ccd4", on_accent="#ffffff", alert="#b45309", alert_soft="#fef3c7"),
     "escuro": dict(bg="#0d1117", panel="#151b23", edge="#3d444d", text="#f0f6fc", sub="#9198a1",
-                   accent="#4ade80", soft="#12351f", mute="#4a525c", on_accent="#0d1117", alert="#fbbf24"),
+                   accent="#4ade80", soft="#12351f", mute="#4a525c", on_accent="#0d1117", alert="#fbbf24", alert_soft="#3a2d0c"),
 }
 MIME = {".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg"}
 
@@ -82,39 +82,7 @@ def tool(x, y, name, t, size=13) -> str:
             + txt(x + 25, y, name, size, t["text"], 500))
 
 
-# ---------------------------------------------------------------- personagens e enfeites
-PESSOAS = {  # pele, cabelo, roupa, cabelo comprido?
-    "Gestora": ("#e8b48f", "#3b2a20", "#2563a8", True),
-    "Comercial": ("#8d5a3c", "#1f1712", "#6b7787", False),
-    "Financeiro": ("#f0c8a4", "#8a5a2b", "#8a6fb0", True),
-    "Lojas": ("#c98e66", "#2a1e17", "#c07a3a", False),
-}
-
-
-def pessoa(cx, cy, r, quem, t) -> str:
-    pele, cabelo, roupa, longo = PESSOAS[quem]
-    k = r / 40
-    fundo = f'<path d="M-19-8c0-30 38-30 38 0v24h-38z" fill="{cabelo}"/>' if longo else ""
-    franja = (f'<path d="M-15-8c1-19 29-19 30 0-9-1-15-4-18-9-2 5-6 8-12 9z" fill="{cabelo}"/>' if longo
-              else f'<path d="M-16-7c-3-24 35-24 32 0-3-6-6-8-10-9-7 1-13 1-17 0-3 2-4 5-5 9z" fill="{cabelo}"/>')
-    ident = f"c{quem}{int(cx)}"
-    return (f'<clipPath id="{ident}"><circle r="40"/></clipPath><g transform="translate({cx:g} {cy:g}) scale({k:g})">'
-            f'<circle r="40" fill="{t["panel"]}"/><g clip-path="url(#{ident})">{fundo}'
-            f'<path d="M-30 44c0-20 12-26 30-26s30 6 30 26z" fill="{roupa}"/><path d="M-6 8h12v12c-3 5-9 5-12 0z" fill="{pele}"/>'
-            f'<ellipse cy="-4" rx="14.5" ry="16.5" fill="{pele}"/>{franja}'
-            f'<circle cx="-5.5" cy="-2" r="1.6" fill="#222"/><circle cx="5.5" cy="-2" r="1.6" fill="#222"/>'
-            f'<path d="M-4.5 5.5q4.5 3 9 0" fill="none" stroke="#222" stroke-width="1.4" stroke-linecap="round"/></g>'
-            f'<circle r="40" fill="none" stroke="{t["edge"]}" stroke-width="{1.2 / k:g}"/></g>')
-
-
-def balao(x, y, w, h, fill, stroke, lado) -> str:
-    """Balão de fala com o bico à esquerda, à direita ou em cima."""
-    m = y + h / 2
-    bico = {"esq": f"M{x + 1} {m - 8}l-11 8 11 8", "dir": f"M{x + w - 1} {m - 8}l11 8-11 8",
-            "cima": f"M{x + w / 2 - 9} {y + 1}l9-11 9 11"}[lado]
-    return box(x, y, w, h, fill, stroke, 12) + f'<path d="{bico}" fill="{fill}" stroke="{stroke}" stroke-linejoin="round"/>'
-
-
+# ---------------------------------------------------------------- enfeites
 def certo(x, y, t, r=9) -> str:
     return (f'<circle cx="{x:g}" cy="{y:g}" r="{r}" fill="{t["accent"]}"/><path d="M{x - 4:g} {y:g}l3 3 5.5-6" fill="none" '
             f'stroke="{t["on_accent"]}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>')
@@ -191,33 +159,55 @@ def moldura(w, h, body, t, css="") -> str:
     return svg(w, h, box(M, M, w - 2 * M, h - 2 * M, t["bg"], t["edge"]) + body, css)
 
 
-def pergunta(t, mobile) -> str:
-    """Uma pergunta, três respostas que não batem."""
+def relatorio(x, y, w, i, t) -> str:
+    """Um relatório de cada área: planilha, tabela de sistema e gráfico. Cada um escreve a cidade do seu jeito."""
+    area, escrito, valor = AREAS[i]
+    tipo = ("Planilha", "Sistema", "Relatório")[i]
+    linhas = [("Campinas", .5), (escrito, 1), ("Santos", .33)]
+    out = box(x, y, w, 238, t["panel"], t["edge"], 10) + f'<path d="M{x} {y + 38}h{w}" stroke="{t["edge"]}"/>'
+    out += txt(x + 14, y + 25, area, 14.5, t["text"], 700) + txt(x + w - 14, y + 25, tipo, 12.5, t["sub"], 400, "end")
+    ax, ay, aw = x + 14, y + 52, w - 28
+    if i == 0:  # planilha: grade com colunas
+        out += f'<rect x="{ax}" y="{ay}" width="{aw}" height="104" fill="{t["bg"]}" stroke="{t["mute"]}"/>'
+        out += f'<rect x="{ax}" y="{ay + 52}" width="{aw}" height="26" fill="{t["alert_soft"]}"/>'
+        out += f'<path d="M{ax} {ay + 26}h{aw}m0 26h-{aw}m0 26h{aw}M{ax + aw * .5} {ay}v104M{ax + aw * .75} {ay}v104" fill="none" stroke="{t["mute"]}"/>'
+        out += txt(ax + 10, ay + 18, "Cidade", 12, t["sub"], 600) + txt(ax + aw * .5 + 9, ay + 18, "Mês", 12, t["sub"], 600) + txt(ax + aw * .75 + 9, ay + 18, "Valor", 12, t["sub"], 600)
+    elif i == 1:  # sistema: lista com marcadores
+        out += box(ax, ay, aw, 104, t["bg"], t["mute"], 6) + f'<path d="M{ax} {ay + 26}h{aw}" stroke="{t["mute"]}"/>'
+        out += "".join(f'<rect x="{ax + 10 + k * 46}" y="{ay + 9}" width="36" height="8" rx="4" fill="{t["accent"] if k == 0 else t["mute"]}"/>' for k in range(3))
+        out += f'<rect x="{ax + 5}" y="{ay + 54}" width="{aw - 10}" height="22" rx="4" fill="{t["alert_soft"]}"/>'
+    else:  # relatório: barras
+        out += box(ax, ay, aw, 104, t["bg"], t["mute"], 6) + txt(ax + 10, ay + 19, "Vendas por cidade", 12, t["sub"], 600)
+    for k, (nome, parte) in enumerate(linhas):
+        ly, alvo = ay + 44 + k * 26, k == 1
+        cor, peso = (t["text"], 700) if alvo else (t["sub"], 400)
+        if i == 1:
+            out += f'<circle cx="{ax + 15}" cy="{ly - 4}" r="4" fill="{t["alert"] if alvo else t["mute"]}"/>' + txt(ax + 27, ly, nome, 12.5, cor, peso)
+        else:
+            out += txt(ax + 10, ly, nome, 12.5, cor, peso)
+        if i == 2:
+            out += f'<rect x="{ax + 84}" y="{ly - 12}" width="{(aw - 96) * parte:.1f}" height="15" rx="3" fill="{t["alert"] if alvo else t["mute"]}"/>'
+        else:
+            colunas = ((.5, 28), (.75, 34)) if i == 0 else ((.52, 30), (.76, 30))
+            out += "".join(f'<rect x="{ax + aw * c + 9:.1f}" y="{ly - 8}" width="{lg}" height="6" rx="3" fill="{t["alert"] if alvo else t["mute"]}"/>' for c, lg in colunas)
+    return (out + txt(ax, y + 180, f"Total de {escrito}", 13, t["sub"]) + txt(ax, y + 212, reais(valor), 25, t["text"], 700))
+
+
+def problema(t, mobile) -> str:
+    """Três relatórios, três números para a mesma cidade."""
+    w = MOB if mobile else W
     if mobile:
-        w, h = MOB, 486
-        body = (pessoa(66, 66, 38, "Gestora", t) + balao(120, 34, 232, 66, t["soft"], t["accent"], "esq")
-                + txt(136, 62, "Quanto vendemos", 16.5, t["text"], 700) + txt(136, 84, "em São Paulo?", 16.5, t["text"], 700))
-        px, bx, bw, y0, passo = 66, 120, 232, 176, 92
+        body = "".join(relatorio(22, 22 + i * 252, MOB - 44, i, t) for i in range(3))
+        y = 22 + 3 * 252 + 22
     else:
-        w, h = W, 330
-        body = (pessoa(94, 112, 58, "Gestora", t) + txt(94, 194, "Gestora", 14, t["sub"], 500, "middle")
-                + balao(178, 70, 232, 84, t["soft"], t["accent"], "esq")
-                + txt(198, 106, "Quanto vendemos", 20, t["text"], 700) + txt(198, 132, "em São Paulo?", 20, t["text"], 700))
-        px, bx, bw, y0, passo = 520, 578, 200, 66, 92
-        for i in range(3):
-            body += (f'<path d="M414 112C450 112 446 {y0 + i * passo} 474 {y0 + i * passo}" fill="none" stroke="{t["mute"]}" '
-                     f'stroke-width="1.8" stroke-dasharray="4 4"/>')
-    for i, (nome, _, valor) in enumerate(AREAS):
-        y = y0 + i * passo
-        body += (pessoa(px, y, 36, nome, t) + balao(bx, y - 33, bw, 66, t["panel"], t["edge"], "esq")
-                 + txt(bx + 16, y - 9, nome, 13.5, t["sub"], 500) + txt(bx + 16, y + 17, reais(valor), 20, t["text"], 700))
-    aviso = "Qual número está certo?"
-    ax, ay = (w / 2, 456) if mobile else (228, 262)
-    body += (f'<rect x="{ax - 124}" y="{ay - 25}" width="248" height="42" rx="21" fill="none" stroke="{t["alert"]}" stroke-width="1.4"/>'
-             f'<path d="M{ax - 98} {ay - 14}l10 18h-20z" fill="none" stroke="{t["alert"]}" stroke-width="1.8" stroke-linejoin="round"/>'
-             f'<path d="M{ax - 98} {ay - 7}v5m0 2.5v.5" stroke="{t["alert"]}" stroke-width="1.8" stroke-linecap="round"/>'
-             + txt(ax + 14, ay + 1, aviso, 15.5, t["alert"], 600, "middle"))
-    return moldura(w, h, body, t)
+        body = "".join(relatorio(22.5 + i * 265, 22, 241, i, t) for i in range(3))
+        y = 292
+    aviso = "Três relatórios, três totais"
+    ax = w / 2 - 98
+    body += (f'<path d="M{ax} {y - 12}l10 17h-20z" fill="none" stroke="{t["alert"]}" stroke-width="1.8" stroke-linejoin="round"/>'
+             f'<path d="M{ax} {y - 6}v5m0 2.5v.5" stroke="{t["alert"]}" stroke-width="1.8" stroke-linecap="round"/>'
+             + txt(ax + 20, y + 4, aviso, 15.5, t["alert"], 600))
+    return moldura(w, y + 32, body, t)
 
 
 # ilustrações das etapas: 241 x 176
@@ -337,37 +327,27 @@ def painel(x, y, w, t, mobile) -> tuple[str, float]:
     return out, h
 
 
-def resposta(t, mobile) -> str:
-    """O dashboard e as mesmas três áreas, agora com o mesmo número."""
+def conferencia(x, y, w, h, t) -> str:
+    """As três partes do começo, somadas."""
+    out = box(x, y, w, h, t["panel"], t["edge"], 10) + f'<path d="M{x} {y + 38}h{w}" stroke="{t["edge"]}"/>'
+    out += txt(x + 16, y + 25, "Conferência", 14.5, t["text"], 700)
+    for i, (area, _, valor) in enumerate(AREAS):
+        ly = y + 72 + i * 36
+        out += (txt(x + 16, ly, area, 14, t["sub"]) + txt(x + w - 16, ly, reais(valor), 14, t["text"], 600, "end")
+                + f'<path d="M{x + 16} {ly + 13}h{w - 32}" stroke="{t["edge"]}"/>')
+    ty = y + 172
+    out += (box(x + 12, ty, w - 24, 70, t["soft"], t["accent"], 8) + txt(x + 26, ty + 23, "São Paulo", 13, t["sub"], 500)
+            + txt(x + 26, ty + 54, reais(SP), 23, t["text"], 700))
+    return out + certo(x + 25, ty + 96, t) + txt(x + 42, ty + 101, "Os valores batem", 14, t["accent"], 600)
+
+
+def resultado(t, mobile) -> str:
+    """O dashboard e a conferência dos valores."""
     if mobile:
         tela, dh = painel(22, 22, MOB - 44, t, True)
-        body, w, h = tela, MOB, dh + 178
-        for i, (nome, *_) in enumerate(AREAS):
-            x = 74 + i * 116
-            body += (pessoa(x, dh + 68, 32, nome, t) + certo(x + 25, dh + 92, t)
-                     + txt(x, dh + 126, nome, 13.5, t["sub"], 500, "middle") + txt(x, dh + 147, reais(SP), 14.5, t["text"], 700, "middle"))
-        return moldura(w, h, body, t)
-    tela, dh = painel(22, 22, 540, t, False)
-    body = tela
-    for i, (nome, *_) in enumerate(AREAS):
-        y = 70 + i * 102
-        body += (pessoa(616, y, 34, nome, t) + balao(668, y - 31, 122, 62, t["soft"], t["accent"], "esq")
-                 + txt(682, y - 8, nome, 13, t["sub"], 500) + txt(682, y + 16, reais(SP), 17, t["text"], 700) + certo(642, y + 24, t))
-    return moldura(W, dh + 44, body, t)
-
-
-def convite(t, mobile) -> str:
-    """Fecha como começou: com uma pergunta, agora feita ao visitante."""
-    w, h = (MOB, 176) if mobile else (W, 156)
-    r = 38 if mobile else 50
-    cx, cy = (62, h / 2) if mobile else (190, h / 2)
-    bx, bw, bh = (116, 238, 120) if mobile else (268, 400, 92)
-    fs = 18.5 if mobile else 24
-    lines = wrap(CFG["contato"]["pergunta"], bw - 30, fs)
-    body = foto(cx, cy, r, t) + balao(bx, cy - bh / 2, bw, bh, t["soft"], t["accent"], "esq")
-    y = cy - (len(lines) - 1) * 13 + fs * .35
-    body += "".join(txt(bx + 20, y + i * 26, l, fs, t["text"], 700) for i, l in enumerate(lines))
-    return moldura(w, h, body, t)
+        return moldura(MOB, dh + 350, tela + conferencia(22, dh + 36, MOB - 44, 292, t), t)
+    tela, dh = painel(22, 22, 546, t, False)
+    return moldura(W, dh + 44, tela + conferencia(582, 22, 212, dh, t), t)
 
 
 # ---------------------------------------------------------------- projetos
@@ -435,13 +415,13 @@ def main() -> None:
         for n, r, href, p in (("botao-linkedin", "Falar no LinkedIn", L["linkedin"], True),
                               ("botao-email", "Enviar e-mail", mail, False)))
     cenas = {
-        "pergunta": larga("pergunta", pergunta, "Uma gestora pergunta quanto a empresa vendeu em São Paulo. "
-                          + "; ".join(f"{n} responde {reais(v)}" for n, _, v in AREAS) + ". Qual número está certo?"),
-        "caminho": larga("caminho", caminho, " ".join(
+        "problema": larga("problema", problema, "Três relatórios com totais diferentes para São Paulo. "
+                          + "; ".join(f"{n}, que escreve {e}: {reais(v)}" for n, e, v in AREAS) + "."),
+        "solucao": larga("solucao", caminho, " ".join(
             f'{i}. {e["titulo"]}: {e["descricao"]} Com {" e ".join(e["ferramentas"])}.' for i, e in enumerate(CFG["etapas"], 1))
             + f' {CFG["automacao"]["texto"]}: {" e ".join(CFG["automacao"]["ferramentas"])}.'),
-        "resposta": larga("resposta", resposta, f'Dashboard em {CFG["ferramenta_final"]}: São Paulo vendeu {reais(SP)}. '
-                          "Comercial, Financeiro e Lojas agora veem o mesmo número."),
+        "resultado": larga("resultado", resultado, f'Dashboard em {CFG["ferramenta_final"]}: São Paulo vendeu {reais(SP)}, '
+                           f'a soma de {", ".join(f"{reais(v)} ({n})" for n, _, v in AREAS)}.'),
     }
     historia = "\n\n".join(
         f'## {H[k]["titulo"]}\n\n{H[k]["texto"]}\n\n<div align="center">\n\n{img}\n\n</div>' for k, img in cenas.items())
@@ -489,8 +469,6 @@ e o GitHub Action refaz o resto. -->
 ## {C["titulo"]}
 
 <div align="center">
-
-{larga("convite", convite, C["pergunta"])}
 
 {C["texto"]}
 
